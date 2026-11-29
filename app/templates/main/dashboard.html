@@ -26,10 +26,12 @@
         <span class="tile-icon">⌂</span><h2>Browse shelters</h2>
         <p>See shelters near SCU, read reviews and get directions.</p>
       </a>
-      <div class="tile tile-placeholder">
-        <span class="tile-icon">☾</span><h2>Bed requests</h2>
-        <p>Search open beds and send requests. Coming soon.</p>
-      </div>
+      {% if current_user.is_approved %}
+        <a class="tile" href="{{ url_for('intake.index') }}">
+          <span class="tile-icon">☾</span><h2>Find a bed</h2>
+          <p>Say or type what you need, in any language, and see nearby open beds.</p>
+        </a>
+      {% endif %}
     {% elif current_user.role == 'shelter_staff' %}
       {% if current_user.is_approved and current_user.shelter %}
         <a class="tile" href="{{ url_for('shelters.detail', shelter_id=current_user.shelter.id) }}">
