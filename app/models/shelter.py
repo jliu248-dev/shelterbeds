@@ -20,6 +20,11 @@ class Shelter(db.Model):
     description = db.Column(db.Text)
     website = db.Column(db.String(255))
     photo_filename = db.Column(db.String(255))    # uploaded photo in instance/uploads
+    # Map position, used to sort shelters by distance. Blank = unknown.
+    latitude = db.Column(db.Float)
+    longitude = db.Column(db.Float)
+    # True = pets welcome, False = no pets, None = not known yet.
+    pets_allowed = db.Column(db.Boolean)
     # When the listing details were last checked against a public source.
     info_checked_on = db.Column(db.Date)
     created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=_now)

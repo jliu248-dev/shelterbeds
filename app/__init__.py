@@ -40,12 +40,14 @@ def register_blueprints(app):
     from app.admin import bp as admin_bp
     from app.shelters import bp as shelters_bp
     from app.beds import bp as beds_bp
+    from app.intake import bp as intake_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp, url_prefix="/auth")
     app.register_blueprint(admin_bp, url_prefix="/admin")
     app.register_blueprint(shelters_bp, url_prefix="/shelters")
     app.register_blueprint(beds_bp, url_prefix="/beds")
+    app.register_blueprint(intake_bp, url_prefix="/intake")
 
     # Teammates: register new blueprints here.
 

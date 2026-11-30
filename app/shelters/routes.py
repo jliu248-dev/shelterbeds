@@ -1,4 +1,4 @@
-from flask import (abort, current_app, flash, redirect, render_template,
+from flask import (abort, current_app, flash, redirect, render_template, request,
                    send_from_directory, url_for)
 from flask_login import current_user
 from sqlalchemy.orm import selectinload
@@ -104,11 +104,16 @@ def edit(shelter_id):
         abort(403)
 
     form = ShelterEditForm(obj=shelter)
+    if request.method == "GET":
+        form.pets_allowed.data = {True: "yes", False: "no"}.get(shelter.pets_allowed, "")
     if form.validate_on_submit():
         for field in ("name", "operator", "address", "city", "zip_code",
                       "serves", "description", "website"):
             value = (getattr(form, field).data or "").strip() or None
             setattr(shelter, field, value)
+        shelter.pets_allowed = {"yes": True, "no": False}.get(form.pets_allowed.data)
+        shelter.latitude = form.latitude.data
+        shelter.longitude = form.longitude.data
 
         if form.photo.data:
             filename = save_photo(form.photo.data)

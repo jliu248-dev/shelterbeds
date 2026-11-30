@@ -399,3 +399,20 @@ a.tile:hover { color: inherit; transform: translateY(-3px); box-shadow: var(--sh
 .footer p { margin: 0; color: var(--muted); font-size: .9rem; max-width: 600px; }
 
 .form-card form + p { margin: 1.25rem 0 0; }
+
+/* ---------- AI intake ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.intake-card textarea { width: 100%; font: inherit; font-size: 1.05rem; padding: .85rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); resize: vertical; }
+.intake-card textarea:focus { outline: 3px solid rgba(13, 148, 136, .25); border-color: var(--brand); }
+.intake-controls { display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; margin-top: .85rem; }
+.intake-voice { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.intake-voice select { font: inherit; padding: .55rem .75rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
+#mic-button.is-listening { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-text); }
+.intake-status { margin: .85rem 0 0; }
+#intake-results { margin-top: 1.5rem; }
+#intake-results > * + * { margin-top: 1.25rem; }
+.intake-reply { font-size: 1.15rem; font-weight: 600; margin: 0 0 .5rem; }
+.tag-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.tag { display: inline-block; padding: .2rem .65rem; border-radius: 999px; background: var(--surface-2); font-size: .82rem; font-weight: 600; }
+.tag-ok { background: var(--success-bg); color: var(--success-text); }
+.tag-warn { background: var(--warning-bg); color: var(--warning-text); }

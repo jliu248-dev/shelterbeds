@@ -32,6 +32,11 @@ class Config:
     UPLOAD_FOLDER = os.environ.get("UPLOAD_FOLDER", os.path.join(BASE_DIR, "instance", "uploads"))
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024  # 5 MB per request
 
+    # AI intake (translate + extract needs). Without a key the intake page
+    # still loads but tells people to browse beds instead.
+    ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY")
+    INTAKE_MODEL = os.environ.get("INTAKE_MODEL", "claude-opus-5-5")
+
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     # Only send cookies over HTTPS in production (Cloud Run is always HTTPS).
@@ -44,3 +49,4 @@ class TestConfig(Config):
     SECRET_KEY = "test-secret-key"
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     WTF_CSRF_ENABLED = False
+    ANTHROPIC_API_KEY = "test-key"  # the API itself is mocked in tests

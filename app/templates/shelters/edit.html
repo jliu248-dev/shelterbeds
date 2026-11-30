@@ -28,6 +28,12 @@
       {{ render_field(form.serves, placeholder="e.g. Men 18+, Families, Youth 11–17") }}
       {{ render_field(form.description) }}
       {{ render_field(form.website, placeholder="https://") }}
+      {{ render_field(form.pets_allowed) }}
+      <div class="field-row">
+        {{ render_field(form.latitude) }}
+        {{ render_field(form.longitude) }}
+      </div>
+      <p class="muted small">Map position is used to sort shelters by distance for people searching nearby. Right-click the shelter in Google Maps to copy it.</p>
       {{ form.submit(class="button") }}
     </form>
   </div>
