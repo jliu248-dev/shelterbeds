@@ -21,20 +21,26 @@ jobs:
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - uses: google-github-actions/auth@v2
         with:
-          credentials_json: ${{ secrets.GCP_SA_KEY }}
+          workload_identity_provider: projects/547685877202/locations/global/workloadIdentityPools/github/providers/shelterbeds
+          service_account: github-deployer@orbital-craft-512418-g0.iam.gserviceaccount.com
       - uses: google-github-actions/deploy-cloudrun@v2
         with:
+          project_id: orbital-craft-512418-g0
           service: shelterbeds
           region: us-west1
           source: .
           env_vars: |
             APP_ENV=production
-            SECRET_KEY=${{ secrets.SECRET_KEY }}
-            DATABASE_URL=${{ secrets.DATABASE_URL }}
             ANTHROPIC_API_KEY=${{ secrets.ANTHROPIC_API_KEY }}
           env_vars_update_strategy: merge
+          secrets: |
+            DATABASE_URL=database-url:latest
+            SECRET_KEY=secret-key:latest
           flags: --allow-unauthenticated
