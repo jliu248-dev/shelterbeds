@@ -36,6 +36,11 @@ class Config:
     # still loads but tells people to browse beds instead.
     ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY")
     INTAKE_MODEL = os.environ.get("INTAKE_MODEL", "claude-opus-5-5")
+    # Usage limits for AI search (see app/intake/limits.py). Set the Claude API
+    # spending limit in the Claude Console too; this is the app-side guard.
+    INTAKE_USER_HOURLY_LIMIT = int(os.environ.get("INTAKE_USER_HOURLY_LIMIT", "5"))
+    INTAKE_USER_DAILY_LIMIT = int(os.environ.get("INTAKE_USER_DAILY_LIMIT", "15"))
+    INTAKE_SITE_DAILY_LIMIT = int(os.environ.get("INTAKE_SITE_DAILY_LIMIT", "100"))
 
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"

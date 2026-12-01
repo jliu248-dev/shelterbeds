@@ -3,22 +3,18 @@
 GET  /intake/        the page (geolocation + voice run in the browser)
 POST /intake/match   JSON {text, lat?, lon?} -> understood needs + matching shelters
 """
-import time
-
-from flask import current_app, jsonify, render_template, request, session, url_for
+from flask import current_app, jsonify, render_template, request, url_for
 from flask_login import current_user
 
 from app.beds.holds import active_hold_for, expire_stale_holds
 from app.decorators import approved_required
 from app.intake import bp
 from app.intake.ai import IntakeError, understand_request
+from app.intake.limits import LimitReached, check_and_record
 from app.intake.matching import find_matches
 from app.models import Role
 
 MAX_TEXT_LENGTH = 1000
-# Light per-session guard against someone hammering the paid API.
-RATE_LIMIT_COUNT = 10
-RATE_LIMIT_WINDOW = 60  # seconds
 
 
 @bp.route("/")
@@ -26,16 +22,6 @@ RATE_LIMIT_WINDOW = 60  # seconds
 def index():
     return render_template("intake/index.html",
                            ai_enabled=bool(current_app.config.get("ANTHROPIC_API_KEY")))
-
-
-def _rate_limited():
-    now = time.time()
-    recent = [t for t in session.get("intake_calls", []) if now - t < RATE_LIMIT_WINDOW]
-    if len(recent) >= RATE_LIMIT_COUNT:
-        session["intake_calls"] = recent
-        return True
-    session["intake_calls"] = recent + [now]
-    return False
 
 
 def _coord(value, limit):
@@ -62,8 +48,10 @@ def match():
         return _error(f"Please keep it under {MAX_TEXT_LENGTH} characters.", 400)
     if not current_app.config.get("ANTHROPIC_API_KEY"):
         return _error("The assistant isn't set up on this server. Please browse beds instead.", 503)
-    if _rate_limited():
-        return _error("Too many requests. Please wait a minute and try again.", 429)
+    try:
+        check_and_record(current_user.id)
+    except LimitReached as e:
+        return _error(str(e), 429)
 
     lat, lon = _coord(data.get("lat"), 90), _coord(data.get("lon"), 180)
     if lat is None or lon is None:

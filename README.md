@@ -249,6 +249,9 @@ Local settings go in `.env`. For the live app, GitHub Actions passes the app's s
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Used by `seed_admin.py` to create an admin | Needed for that script | Not needed by the running app |
 | `ANTHROPIC_API_KEY` | Turns on AI search | Optional | Optional |
 | `INTAKE_MODEL` | Changes the Claude model | Optional | Optional; not set by the deploy workflow |
+| `INTAKE_USER_HOURLY_LIMIT` | AI searches allowed per user per hour | `5` | Optional |
+| `INTAKE_USER_DAILY_LIMIT` | AI searches allowed per user per day | `15` | Optional |
+| `INTAKE_SITE_DAILY_LIMIT` | AI searches allowed across the whole site per day, to cap API spend | `100` | Optional |
 | `UPLOAD_FOLDER` | Changes where photos are saved | Optional | Optional; the default location is temporary |
 | `PORT` | Port used by gunicorn | Not used by `flask run` | Set by Cloud Run; Docker defaults to `8080` |
 
