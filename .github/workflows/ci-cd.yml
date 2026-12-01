@@ -38,9 +38,9 @@ jobs:
           source: .
           env_vars: |
             APP_ENV=production
-            ANTHROPIC_API_KEY=${{ secrets.ANTHROPIC_API_KEY }}
           env_vars_update_strategy: merge
           secrets: |
             DATABASE_URL=database-url:latest
             SECRET_KEY=secret-key:latest
+            ANTHROPIC_API_KEY=anthropic-api-key:latest
           flags: --allow-unauthenticated
