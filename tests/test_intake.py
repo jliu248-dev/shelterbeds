@@ -2,13 +2,15 @@
 
 The Claude call is replaced with a fake so tests run offline and cost nothing.
 """
+from datetime import datetime, timedelta, timezone
+
 import pytest
 
 from app.extensions import db
 from app.intake import routes as intake_routes
 from app.intake.ai import IntakeError, IntakeResult, Labels, Needs
 from app.intake.matching import conflicts, distance_km
-from app.models import BedType, Role, Shelter
+from app.models import BedType, IntakeCall, Role, Shelter
 
 SCU = (37.3496, -121.9390)  # Santa Clara University
 
@@ -185,12 +187,71 @@ def test_missing_api_key_returns_503(app, make_user, client_for, fake_ai):
     assert sent == []
 
 
-def test_rate_limit(make_user, client_for, fake_ai):
-    fake_ai()
+def test_user_hourly_limit(app, make_user, client_for, fake_ai):
+    sent = fake_ai()
+    limit = app.config["INTAKE_USER_HOURLY_LIMIT"]
     client = client_for(make_user("seeker@example.com"))
-    codes = [post(client).status_code for _ in range(intake_routes.RATE_LIMIT_COUNT + 1)]
+    codes = [post(client).status_code for _ in range(limit + 1)]
     assert codes[-1] == 429
     assert set(codes[:-1]) == {200}
+    assert len(sent) == limit  # the blocked request never reached the API
+
+
+def test_limit_survives_cleared_cookies(app, make_user, client_for, fake_ai):
+    """Counts live in the database, so a fresh session doesn't reset them."""
+    fake_ai()
+    user = make_user("seeker@example.com")
+    for _ in range(app.config["INTAKE_USER_HOURLY_LIMIT"]):
+        assert post(client_for(user)).status_code == 200
+    assert post(client_for(user)).status_code == 429  # brand-new client, same user
+
+
+def test_user_daily_limit(app, make_user, client_for, fake_ai):
+    fake_ai()
+    user = make_user("seeker@example.com")
+    _add_old_calls(app, user, app.config["INTAKE_USER_DAILY_LIMIT"], hours_ago=3)
+    assert post(client_for(user)).status_code == 429
+
+
+def test_site_daily_limit_applies_across_accounts(app, make_user, client_for, fake_ai):
+    sent = fake_ai()
+    app.config["INTAKE_SITE_DAILY_LIMIT"] = 3
+    for i in range(3):
+        assert post(client_for(make_user(f"s{i}@example.com"))).status_code == 200
+    assert post(client_for(make_user("new@example.com"))).status_code == 429
+    assert len(sent) == 3
+
+
+def test_old_calls_dont_count(app, make_user, client_for, fake_ai):
+    fake_ai()
+    user = make_user("seeker@example.com")
+    _add_old_calls(app, user, app.config["INTAKE_USER_DAILY_LIMIT"] + 5, hours_ago=25)
+    assert post(client_for(user)).status_code == 200
+
+
+def test_failed_ai_call_still_counts(app, make_user, client_for, fake_ai):
+    fake_ai(error="boom")
+    user = make_user("seeker@example.com")
+    for _ in range(app.config["INTAKE_USER_HOURLY_LIMIT"]):
+        assert post(client_for(user)).status_code == 502
+    assert post(client_for(user)).status_code == 429
+
+
+def test_request_text_is_not_stored(app, make_user, client_for, fake_ai):
+    fake_ai()
+    user = make_user("seeker@example.com")
+    post(client_for(user), text="secret details here")
+    with app.app_context():
+        calls = db.session.scalars(db.select(IntakeCall)).all()
+        assert len(calls) == 1 and calls[0].user_id == user
+        assert set(IntakeCall.__table__.columns.keys()) == {"id", "user_id", "created_at"}
+
+
+def _add_old_calls(app, user_id, n, hours_ago):
+    when = datetime.now(timezone.utc) - timedelta(hours=hours_ago)
+    with app.app_context():
+        db.session.add_all(IntakeCall(user_id=user_id, created_at=when) for _ in range(n))
+        db.session.commit()
 
 
 def test_requires_login(app, fake_ai):
